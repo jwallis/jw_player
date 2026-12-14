@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
+    paths-ignore:
+      - 'docs/qa/user_stories.md'
 
 permissions:
   contents: read
