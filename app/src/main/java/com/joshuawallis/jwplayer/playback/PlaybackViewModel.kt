@@ -115,8 +115,7 @@ class PlaybackViewModel(
                             val isLibraryItem = MediaIds.libraryUriString(player?.currentMediaItem?.mediaId) != null
                             if (playbackState == Player.STATE_ENDED && isLibraryItem) {
                                 player?.stop()
-                                _uiState.update { it.copy(mode = PlaybackMode.NONE) }
-                                refreshPosition()
+                                resetToFolderStart()
                             } else {
                                 syncFromPlayer()
                             }
@@ -178,6 +177,35 @@ class PlaybackViewModel(
         }
         refreshPosition()
         loadArtistIfMissing(item, uriString.toUri())
+    }
+
+    /**
+     * After the last track in the live timeline (folder remainder plus any spliced queue items) ends, the folder's
+     * first file becomes the active track without playing it, so Play restarts the folder from the top.
+     */
+    private fun resetToFolderStart() {
+        val firstItem = player?.takeIf { it.mediaItemCount > 0 }?.getMediaItemAt(0)
+        libraryIndex = 0
+        _uiState.update {
+            it.copy(
+                mode = PlaybackMode.NONE,
+                currentFileUri = libraryQueue.firstOrNull()?.uri,
+                title =
+                    firstItem
+                        ?.mediaMetadata
+                        ?.title
+                        ?.toString()
+                        .orEmpty(),
+                artist =
+                    firstItem
+                        ?.mediaMetadata
+                        ?.artist
+                        ?.toString()
+                        .orEmpty(),
+                positionMs = 0L,
+                durationMs = 0L,
+            )
+        }
     }
 
     /**
