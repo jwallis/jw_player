@@ -123,8 +123,6 @@ fun AppNavHost(
                         val listing = DirectoryLister.list(folder, AUDIO_EXTENSIONS)
                         if (listing.files.isNotEmpty()) {
                             playbackViewModel.playLibraryFile(listing.files.first(), listing.files)
-                        } else if (playbackViewModel.uiState.value.isPlaying) {
-                            playbackViewModel.stopPlayback()
                         }
                     }
                     navController.popBackStack()
