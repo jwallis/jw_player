@@ -452,6 +452,13 @@ class PlaybackViewModel(
         _uiState.update { it.showingWhiteNoise(soundName) }
     }
 
+    /** Stops whatever is playing and returns the mini-player to idle. */
+    fun stopPlayback() {
+        player?.stop()
+        queuedFiles.clear()
+        _uiState.value = PlaybackUiState()
+    }
+
     fun pauseWhiteNoise() {
         if (_uiState.value.mode != PlaybackMode.WHITE_NOISE) return
         player?.stop()

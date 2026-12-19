@@ -15,8 +15,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.joshuawallis.jwplayer.data.AUDIO_EXTENSIONS
+import com.joshuawallis.jwplayer.data.DirectoryLister
+import com.joshuawallis.jwplayer.data.FavoriteFolder
 import com.joshuawallis.jwplayer.data.SettingsRepository
 import com.joshuawallis.jwplayer.playback.PlaybackViewModel
+import com.joshuawallis.jwplayer.ui.screens.favorites.FavoritesScreen
 import com.joshuawallis.jwplayer.ui.screens.main.FolderScrollPosition
 import com.joshuawallis.jwplayer.ui.screens.main.MainScreen
 import com.joshuawallis.jwplayer.ui.screens.settings.SettingsScreen
@@ -25,6 +29,7 @@ import java.io.File
 object Route {
     const val MAIN = "main"
     const val SETTINGS = "settings"
+    const val FAVORITES = "favorites"
 }
 
 @Composable
@@ -73,6 +78,8 @@ fun AppNavHost(
     // first visit in a fresh app session.
     val folderScrollPositions = remember { HashMap<Uri, FolderScrollPosition>() }
 
+    var favoriteFolders by remember { mutableStateOf(settingsRepository.getFavoriteFolders()) }
+
     NavHost(navController = navController, startDestination = Route.MAIN) {
         composable(Route.MAIN) {
             BackHandler(enabled = currentFolderDoc?.uri != rootFolderDoc?.uri) {
@@ -84,7 +91,49 @@ fun AppNavHost(
                 onFolderChange = { currentFolderDoc = it },
                 folderScrollPositions = folderScrollPositions,
                 playbackViewModel = playbackViewModel,
+                onAddFavorite = { folder ->
+                    val chain = FolderChain.idsFromRoot(folder, { it.uri.toString() }, { it.parentFile })
+                    val alreadyFavorited = favoriteFolders.any { it.folderChain.lastOrNull() == chain.lastOrNull() }
+                    if (!alreadyFavorited) {
+                        favoriteFolders =
+                            favoriteFolders +
+                            FavoriteFolder(
+                                folderChain = chain,
+                                folderName = folder.name.orEmpty(),
+                                parentFolderName = folder.parentFile?.name.orEmpty(),
+                            )
+                        settingsRepository.setFavoriteFolders(favoriteFolders)
+                    }
+                    !alreadyFavorited
+                },
+                onFavoritesClick = { navController.navigate(Route.FAVORITES) },
                 onSettingsClick = { navController.navigate(Route.SETTINGS) },
+            )
+        }
+        composable(Route.FAVORITES) {
+            FavoritesScreen(
+                favoriteFolders = favoriteFolders,
+                onFolderSelected = { favorite ->
+                    val folder =
+                        rootFolderDoc?.let { root ->
+                            FolderChain.resolve(root, favorite.folderChain, { it.uri.toString() }, { it.listFiles().asList() })
+                        }
+                    if (folder != null) {
+                        currentFolderDoc = folder
+                        val listing = DirectoryLister.list(folder, AUDIO_EXTENSIONS)
+                        if (listing.files.isNotEmpty()) {
+                            playbackViewModel.playLibraryFile(listing.files.first(), listing.files)
+                        } else if (playbackViewModel.uiState.value.isPlaying) {
+                            playbackViewModel.stopPlayback()
+                        }
+                    }
+                    navController.popBackStack()
+                },
+                onRemoveFavorite = { favorite ->
+                    favoriteFolders = favoriteFolders.filterNot { it.folderChain.lastOrNull() == favorite.folderChain.lastOrNull() }
+                    settingsRepository.setFavoriteFolders(favoriteFolders)
+                },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Route.SETTINGS) {
