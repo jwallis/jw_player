@@ -29,9 +29,16 @@ class SettingsRepository(
         prefs.edit().putString(KEY_WHITE_NOISE_URI, uri.toString()).apply()
     }
 
+    fun getFavoriteFolders(): List<FavoriteFolder> = FavoriteFolderCodec.decode(prefs.getString(KEY_FAVORITE_FOLDERS, "").orEmpty())
+
+    fun setFavoriteFolders(favorites: List<FavoriteFolder>) {
+        prefs.edit().putString(KEY_FAVORITE_FOLDERS, FavoriteFolderCodec.encode(favorites)).apply()
+    }
+
     private companion object {
         const val PREFS_NAME = "mp3player_settings"
         const val KEY_ROOT_FOLDER_URI = "root_folder_uri"
         const val KEY_WHITE_NOISE_URI = "white_noise_uri"
+        const val KEY_FAVORITE_FOLDERS = "favorite_folders"
     }
 }

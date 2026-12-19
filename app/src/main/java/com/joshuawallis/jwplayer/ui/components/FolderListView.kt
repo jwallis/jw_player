@@ -51,6 +51,7 @@ fun FolderListView(
     backLabel: String,
     onBackClick: () -> Unit,
     onFolderClick: (DocumentFile) -> Unit,
+    onFolderLongPress: (DocumentFile) -> Unit,
     onFileClick: (DocumentFile) -> Unit,
     onAddToQueue: (DocumentFile) -> Unit,
     modifier: Modifier = Modifier,
@@ -79,9 +80,19 @@ fun FolderListView(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clickable { onFolderClick(folder) }
-                                .semantics { contentDescription = "folder ${folder.name.orEmpty()}" }
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                .combinedClickable(
+                                    onClick = { onFolderClick(folder) },
+                                    onLongClick = { onFolderLongPress(folder) },
+                                ).semantics {
+                                    contentDescription = "folder ${folder.name.orEmpty()}"
+                                    customActions =
+                                        listOf(
+                                            CustomAccessibilityAction("Add to favorites") {
+                                                onFolderLongPress(folder)
+                                                true
+                                            },
+                                        )
+                                }.padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(Icons.Filled.Folder, contentDescription = null)

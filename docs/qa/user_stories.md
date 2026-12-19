@@ -277,3 +277,17 @@ As a low-vision user relying on a screen reader (e.g. TalkBack), I want every in
 - None of the above changes what is visually displayed on screen - only the label exposed to accessibility services.
 
 **Known limitation:** the press-and-hold seek buttons are built on a raw gesture detector (not a standard clickable control), so while they are now correctly labeled and reachable by a screen reader, a screen reader's simulated "double-tap to activate" may not trigger the same hold-to-seek gesture as a real press-and-hold. Flagged here rather than silently claimed as fully solved.
+
+## Epic: Favorites
+
+### PLAYER-031: Favorite folders
+**Jira Issue ID:** JWP-46
+As a user, I want to long-press a folder to save it as a favorite and browse my favorites from a star icon, so I can jump back to folders I listen to often without re-navigating the tree.
+
+**Acceptance Criteria:**
+- Long-pressing a folder row in the library browser adds it to the favorites list and shows an "Added to favorites" toast, using the same toast mechanism as "added to queue". Long-pressing a folder already in the list does not show the toast again.
+- A star-outline icon next to the settings gear (top-right) opens the favorites list.
+- The favorites list shows each entry as "\<folder name\> (\<parent folder name\>)", clipped with no wrapping if it overflows the screen width, sorted alphabetically by folder name.
+- If no favorites are saved, the favorites list shows "Tap and hold a folder to add to favorites" instead of an empty list.
+- Tapping a favorite navigates to that folder and starts playing its first file (by listing order), replacing the current queue; if the folder has no playable files, it just navigates there without starting or stopping playback.
+- Long-pressing a favorite removes it from the list.

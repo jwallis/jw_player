@@ -4,6 +4,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +49,8 @@ fun MainScreen(
     onFolderChange: (DocumentFile) -> Unit,
     folderScrollPositions: MutableMap<Uri, FolderScrollPosition>,
     playbackViewModel: PlaybackViewModel,
+    onAddFavorite: (DocumentFile) -> Boolean,
+    onFavoritesClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,6 +79,9 @@ fun MainScreen(
                 rootFolderDoc = rootFolderDoc,
                 currentFolderDoc = currentFolderDoc,
                 onFolderChange = onFolderChange,
+                onAddFavorite = { folder ->
+                    if (onAddFavorite(folder)) Toast.makeText(context, "Added to favorites", Toast.LENGTH_SHORT).show()
+                },
                 highlightedUri = uiState.currentFileUri,
                 onFilePlay = { file, siblings ->
                     val previousQueue = playbackViewModel.playLibraryFile(file, siblings)
@@ -92,15 +99,22 @@ fun MainScreen(
                 scrollPositions = folderScrollPositions,
                 modifier = Modifier.fillMaxSize(),
             )
-            IconButton(
-                onClick = onSettingsClick,
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .testTag("settings_icon"),
+            Row(
+                modifier = Modifier.align(Alignment.TopEnd),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                IconButton(
+                    onClick = onFavoritesClick,
+                    modifier = Modifier.padding(8.dp).testTag("favorites_icon"),
+                ) {
+                    Icon(Icons.Outlined.StarBorder, contentDescription = "Favorites")
+                }
+                IconButton(
+                    onClick = onSettingsClick,
+                    modifier = Modifier.padding(8.dp).testTag("settings_icon"),
+                ) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                }
             }
         }
 
