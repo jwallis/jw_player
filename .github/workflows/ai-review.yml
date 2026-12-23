@@ -229,6 +229,7 @@ jobs:
           claude_args: |
             --model sonnet
             --allowedTools "Read,Edit,Write,Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(./gradlew:*),Bash(find:*),Bash(grep:*)"
+            --disallowedTools "Agent"
 
       - name: Read verdict
         if: steps.staleness.outputs.stale == 'false' && steps.cap.outputs.capped == 'false'
