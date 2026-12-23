@@ -57,6 +57,8 @@ fun MainScreen(
     onFavoritesClick: () -> Unit,
     onQueueClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    highlightOverrideUri: Uri?,
+    onTrackTitleClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by playbackViewModel.uiState.collectAsState()
@@ -87,7 +89,7 @@ fun MainScreen(
                 onAddFavorite = { folder ->
                     if (onAddFavorite(folder)) Toast.makeText(context, "Added to favorites", Toast.LENGTH_SHORT).show()
                 },
-                highlightedUri = uiState.currentFileUri,
+                highlightedUri = highlightOverrideUri ?: uiState.currentFileUri,
                 onFilePlay = { file, siblings ->
                     val previousQueue = playbackViewModel.playLibraryFile(file, siblings)
                     if (previousQueue.isNotEmpty()) queueToConfirm = previousQueue
@@ -139,6 +141,7 @@ fun MainScreen(
             onBeginHoldSeek = playbackViewModel::beginHoldSeek,
             onHoldSeekTick = playbackViewModel::applyHoldSeekTick,
             onEndHoldSeekNormally = playbackViewModel::endHoldSeekNormally,
+            onTitleClick = onTrackTitleClick,
             modifier = Modifier.fillMaxWidth(),
         )
     }

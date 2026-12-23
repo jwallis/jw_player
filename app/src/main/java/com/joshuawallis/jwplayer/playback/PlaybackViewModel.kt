@@ -99,6 +99,9 @@ class PlaybackViewModel(
     private var libraryIndex: Int = -1
     private var libraryLoadJob: Job? = null
 
+    /** Every library file known to the current folder playback or queue, keyed by URI, so [currentLibraryFile] can find its folder. */
+    private val knownLibraryFiles = mutableMapOf<String, DocumentFile>()
+
     /** Songs queued by long-press that are still pending, in order, spliced into the timeline right after the current item. */
     private val queuedFiles = mutableListOf<DocumentFile>()
     private var lastMediaItemIndex: Int = -1
@@ -300,6 +303,9 @@ class PlaybackViewModel(
         Toast.makeText(getApplication(), message, Toast.LENGTH_SHORT).show()
     }
 
+    /** The DocumentFile for the currently playing (or last played) library track, if its folder is known. */
+    fun currentLibraryFile(): DocumentFile? = _uiState.value.currentFileUri?.let { knownLibraryFiles[it.toString()] }
+
     fun refreshPosition() {
         val duration = player?.duration?.takeIf { it > 0 } ?: 0L
         _uiState.update { it.copy(positionMs = player?.currentPosition ?: 0L, durationMs = duration) }
@@ -358,6 +364,7 @@ class PlaybackViewModel(
         val item = libraryMediaItem(file.uri, DirectoryLister.displayName(file), artist = null)
         p.addMediaItem(p.currentMediaItemIndex + 1 + queuedFiles.size, item)
         queuedFiles.add(file)
+        knownLibraryFiles[file.uri.toString()] = file
         syncQueueState()
     }
 
@@ -506,6 +513,8 @@ class PlaybackViewModel(
                     withContext(Dispatchers.IO) {
                         queue.map { file -> libraryMediaItem(file.uri, DirectoryLister.displayName(file), artist = null) }
                     }
+                knownLibraryFiles.clear()
+                queue.forEach { file -> knownLibraryFiles[file.uri.toString()] = file }
                 libraryQueue = queue
                 libraryIndex = startIndex
                 lastMediaItemIndex = startIndex

@@ -2,6 +2,7 @@ package com.joshuawallis.jwplayer.ui.screens.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +62,7 @@ fun MiniPlayer(
     onBeginHoldSeek: () -> Unit,
     onHoldSeekTick: (SeekDirection, Long) -> Boolean,
     onEndHoldSeekNormally: () -> Unit,
+    onTitleClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -76,6 +78,7 @@ fun MiniPlayer(
                 Modifier
                     .fillMaxWidth()
                     .testTag("now_playing_text")
+                    .clickable(onClick = onTitleClick)
                     .semantics { contentDescription = "Now playing: $titleLine" }
                     .basicMarquee(),
         )
