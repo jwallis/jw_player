@@ -3,6 +3,7 @@ package com.joshuawallis.jwplayer.ui.navigation
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import com.joshuawallis.jwplayer.playback.PlaybackViewModel
 import com.joshuawallis.jwplayer.ui.screens.favorites.FavoritesScreen
 import com.joshuawallis.jwplayer.ui.screens.main.FolderScrollPosition
 import com.joshuawallis.jwplayer.ui.screens.main.MainScreen
+import com.joshuawallis.jwplayer.ui.screens.queue.QueueScreen
 import com.joshuawallis.jwplayer.ui.screens.settings.SettingsScreen
 import java.io.File
 
@@ -30,6 +32,7 @@ object Route {
     const val MAIN = "main"
     const val SETTINGS = "settings"
     const val FAVORITES = "favorites"
+    const val QUEUE = "queue"
 }
 
 @Composable
@@ -107,7 +110,16 @@ fun AppNavHost(
                     !alreadyFavorited
                 },
                 onFavoritesClick = { navController.navigate(Route.FAVORITES) },
+                onQueueClick = { navController.navigate(Route.QUEUE) },
                 onSettingsClick = { navController.navigate(Route.SETTINGS) },
+            )
+        }
+        composable(Route.QUEUE) {
+            val queue by playbackViewModel.queue.collectAsState()
+            QueueScreen(
+                queue = queue,
+                onRemoveFromQueue = { file -> playbackViewModel.removeFromQueue(file) },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Route.FAVORITES) {

@@ -90,6 +90,11 @@ class PlaybackViewModel(
     private val _uiState = MutableStateFlow(PlaybackUiState())
     val uiState: StateFlow<PlaybackUiState> = _uiState.asStateFlow()
 
+    private val _queue = MutableStateFlow<List<DocumentFile>>(emptyList())
+
+    /** Songs queued by long-press that are still pending, in order, for the Queue screen. */
+    val queue: StateFlow<List<DocumentFile>> = _queue.asStateFlow()
+
     private var libraryQueue: List<DocumentFile> = emptyList()
     private var libraryIndex: Int = -1
     private var libraryLoadJob: Job? = null
@@ -249,8 +254,13 @@ class PlaybackViewModel(
         val newIndex = player?.currentMediaItemIndex ?: return
         if (isForwardStep(lastMediaItemIndex, newIndex) && queuedFiles.isNotEmpty()) {
             queuedFiles.removeAt(0)
+            syncQueueState()
         }
         lastMediaItemIndex = newIndex
+    }
+
+    private fun syncQueueState() {
+        _queue.value = queuedFiles.toList()
     }
 
     private fun libraryMediaItem(
@@ -331,6 +341,16 @@ class PlaybackViewModel(
         files.forEach { spliceIntoQueue(p, it) }
     }
 
+    /** Called on long-press of a song title in the Queue screen: drops it from the live timeline and the queue. */
+    fun removeFromQueue(file: DocumentFile) {
+        val p = player ?: return
+        val index = queuedFiles.indexOfFirst { it.uri == file.uri }
+        if (index == -1) return
+        p.removeMediaItem(p.currentMediaItemIndex + 1 + index)
+        queuedFiles.removeAt(index)
+        syncQueueState()
+    }
+
     private fun spliceIntoQueue(
         p: Player,
         file: DocumentFile,
@@ -338,6 +358,7 @@ class PlaybackViewModel(
         val item = libraryMediaItem(file.uri, DirectoryLister.displayName(file), artist = null)
         p.addMediaItem(p.currentMediaItemIndex + 1 + queuedFiles.size, item)
         queuedFiles.add(file)
+        syncQueueState()
     }
 
     fun togglePlayPause() {
@@ -437,6 +458,7 @@ class PlaybackViewModel(
         soundName: String,
     ) {
         queuedFiles.clear()
+        syncQueueState()
         player?.repeatMode = Player.REPEAT_MODE_ONE
         player?.volume = 1f
         player?.setMediaItem(
@@ -475,6 +497,7 @@ class PlaybackViewModel(
         startIndex: Int,
     ) {
         queuedFiles.clear()
+        syncQueueState()
         libraryLoadJob?.cancel()
         libraryLoadJob =
             viewModelScope.launch {
