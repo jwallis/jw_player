@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -105,9 +105,9 @@ fun MainScreen(
             ) {
                 IconButton(
                     onClick = onFavoritesClick,
-                    modifier = Modifier.padding(8.dp).testTag("favorites_icon"),
+                    modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp).testTag("favorites_icon"),
                 ) {
-                    Icon(Icons.Outlined.StarBorder, contentDescription = "Favorites")
+                    Icon(Icons.Rounded.Star, contentDescription = "Favorites")
                 }
                 IconButton(
                     onClick = onSettingsClick,

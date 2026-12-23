@@ -291,3 +291,11 @@ As a user, I want to long-press a folder to save it as a favorite and browse my 
 - If no favorites are saved, the favorites list shows "Tap and hold a folder to add to favorites" instead of an empty list.
 - Tapping a favorite navigates to that folder and starts playing its first file (by listing order), replacing the current queue; if the folder has no playable files, it just navigates there without starting or stopping playback.
 - Long-pressing a favorite removes it from the list.
+
+### PLAYER-032: Favorites icon and list polish
+**Jira Issue ID:** JWP-47
+As a user, I want the favorites star icon to look more polished and each favorites list entry to show a folder icon, so the favorites UI is easier to scan and visually consistent with the rest of the app.
+
+**Acceptance Criteria:**
+- The icon that opens the favorites list is a filled, rounded-point star (instead of an outlined star), positioned closer to the settings gear icon.
+- Every entry in the favorites list shows a folder icon to the left of its "\<folder name\> (\<parent folder name\>)" label.
