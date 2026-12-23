@@ -299,3 +299,11 @@ As a user, I want the favorites star icon to look more polished and each favorit
 **Acceptance Criteria:**
 - The icon that opens the favorites list is a filled, rounded-point star (instead of an outlined star), positioned closer to the settings gear icon.
 - Every entry in the favorites list shows a folder icon to the left of its "\<folder name\> (\<parent folder name\>)" label.
+
+### PLAYER-033: App version on splash and settings screens
+**Jira Issue ID:** JWP-48
+As a user, I want to see the app's version number so I can tell which build I'm running.
+
+**Acceptance Criteria:**
+- The splash screen shows the app version ("v0.9") below the "jw player" title, in the same rainbow-gradient bold style but at 2/3 the font size.
+- The Settings screen shows the app version ("v0.9"), centered, at the bottom of the screen.
