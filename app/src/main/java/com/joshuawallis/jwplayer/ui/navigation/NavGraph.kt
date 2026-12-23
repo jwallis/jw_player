@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.joshuawallis.jwplayer.data.AUDIO_EXTENSIONS
 import com.joshuawallis.jwplayer.data.DirectoryLister
+import com.joshuawallis.jwplayer.data.DirectoryListing
 import com.joshuawallis.jwplayer.data.FavoriteFolder
 import com.joshuawallis.jwplayer.data.SettingsRepository
 import com.joshuawallis.jwplayer.playback.PlaybackViewModel
@@ -27,6 +28,7 @@ import com.joshuawallis.jwplayer.ui.screens.main.MainScreen
 import com.joshuawallis.jwplayer.ui.screens.queue.QueueScreen
 import com.joshuawallis.jwplayer.ui.screens.settings.SettingsScreen
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 object Route {
     const val MAIN = "main"
@@ -81,6 +83,12 @@ fun AppNavHost(
     // first visit in a fresh app session.
     val folderScrollPositions = remember { HashMap<Uri, FolderScrollPosition>() }
 
+    // Hoisted above the NavHost (like folderScrollPositions) so it survives navigating to
+    // Queue/Favorites and back - Route.MAIN's own composition is torn down while those
+    // screens are shown, which would otherwise drop a cache remembered inside it and force
+    // a slow synchronous re-list of the current folder on return.
+    val listingCache = remember { ConcurrentHashMap<Uri, DirectoryListing>() }
+
     var favoriteFolders by remember { mutableStateOf(settingsRepository.getFavoriteFolders()) }
 
     NavHost(navController = navController, startDestination = Route.MAIN) {
@@ -93,6 +101,7 @@ fun AppNavHost(
                 currentFolderDoc = currentFolderDoc,
                 onFolderChange = { currentFolderDoc = it },
                 folderScrollPositions = folderScrollPositions,
+                listingCache = listingCache,
                 playbackViewModel = playbackViewModel,
                 onAddFavorite = { folder ->
                     val chain = FolderChain.idsFromRoot(folder, { it.uri.toString() }, { it.parentFile })

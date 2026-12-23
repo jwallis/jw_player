@@ -43,6 +43,7 @@ fun LibraryBrowser(
     onFilePlay: (DocumentFile, List<DocumentFile>) -> Unit,
     onAddToQueue: (DocumentFile, List<DocumentFile>) -> Unit,
     scrollPositions: MutableMap<Uri, FolderScrollPosition>,
+    listingCache: ConcurrentHashMap<Uri, DirectoryListing>,
     modifier: Modifier = Modifier,
 ) {
     if (rootFolderDoc == null || currentFolderDoc == null) {
@@ -67,7 +68,6 @@ fun LibraryBrowser(
         return
     }
 
-    val listingCache = remember { ConcurrentHashMap<Uri, DirectoryListing>() }
     val cachedListing = remember(currentFolderDoc) { listingCache[currentFolderDoc.uri] }
     var listing by remember(currentFolderDoc) {
         mutableStateOf(

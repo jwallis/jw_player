@@ -36,12 +36,14 @@ import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.joshuawallis.jwplayer.data.DirectoryListing
 import com.joshuawallis.jwplayer.playback.MAX_QUEUE_SIZE
 import com.joshuawallis.jwplayer.playback.POSITION_TICK_MS
 import com.joshuawallis.jwplayer.playback.PlaybackMode
 import com.joshuawallis.jwplayer.playback.PlaybackViewModel
 import com.joshuawallis.jwplayer.playback.QueueResult
 import kotlinx.coroutines.delay
+import java.util.concurrent.ConcurrentHashMap
 
 @Composable
 fun MainScreen(
@@ -49,6 +51,7 @@ fun MainScreen(
     currentFolderDoc: DocumentFile?,
     onFolderChange: (DocumentFile) -> Unit,
     folderScrollPositions: MutableMap<Uri, FolderScrollPosition>,
+    listingCache: ConcurrentHashMap<Uri, DirectoryListing>,
     playbackViewModel: PlaybackViewModel,
     onAddFavorite: (DocumentFile) -> Boolean,
     onFavoritesClick: () -> Unit,
@@ -99,6 +102,7 @@ fun MainScreen(
                     if (message != null) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                 },
                 scrollPositions = folderScrollPositions,
+                listingCache = listingCache,
                 modifier = Modifier.fillMaxSize(),
             )
             Row(
