@@ -91,15 +91,31 @@ fun AppNavHost(
 
     var favoriteFolders by remember { mutableStateOf(settingsRepository.getFavoriteFolders()) }
 
+    // Set alongside currentFolderDoc when the user jumps to a track's folder (from the mini
+    // player title or the Queue screen), so that track is highlighted even when it isn't the
+    // one currently playing. Cleared on any ordinary folder navigation so it doesn't linger.
+    var highlightOverrideUri by remember { mutableStateOf<Uri?>(null) }
+
+    fun jumpToFile(file: DocumentFile) {
+        file.parentFile?.let { currentFolderDoc = it }
+        highlightOverrideUri = file.uri
+    }
+
     NavHost(navController = navController, startDestination = Route.MAIN) {
         composable(Route.MAIN) {
             BackHandler(enabled = currentFolderDoc?.uri != rootFolderDoc?.uri) {
-                currentFolderDoc?.parentFile?.let { currentFolderDoc = it }
+                currentFolderDoc?.parentFile?.let {
+                    highlightOverrideUri = null
+                    currentFolderDoc = it
+                }
             }
             MainScreen(
                 rootFolderDoc = rootFolderDoc,
                 currentFolderDoc = currentFolderDoc,
-                onFolderChange = { currentFolderDoc = it },
+                onFolderChange = {
+                    highlightOverrideUri = null
+                    currentFolderDoc = it
+                },
                 folderScrollPositions = folderScrollPositions,
                 listingCache = listingCache,
                 playbackViewModel = playbackViewModel,
@@ -121,6 +137,9 @@ fun AppNavHost(
                 onFavoritesClick = { navController.navigate(Route.FAVORITES) },
                 onQueueClick = { navController.navigate(Route.QUEUE) },
                 onSettingsClick = { navController.navigate(Route.SETTINGS) },
+                highlightOverrideUri = highlightOverrideUri,
+                onTrackTitleClick = { playbackViewModel.currentLibraryFile()?.let(::jumpToFile) },
+                onTrackPlayed = { highlightOverrideUri = null },
             )
         }
         composable(Route.QUEUE) {
@@ -128,6 +147,10 @@ fun AppNavHost(
             QueueScreen(
                 queue = queue,
                 onRemoveFromQueue = { file -> playbackViewModel.removeFromQueue(file) },
+                onSongClick = { file ->
+                    jumpToFile(file)
+                    navController.popBackStack()
+                },
                 onBack = { navController.popBackStack() },
             )
         }
@@ -140,6 +163,7 @@ fun AppNavHost(
                             FolderChain.resolve(root, favorite.folderChain, { it.uri.toString() }, { it.listFiles().asList() })
                         }
                     if (folder != null) {
+                        highlightOverrideUri = null
                         currentFolderDoc = folder
                         val listing = DirectoryLister.list(folder, AUDIO_EXTENSIONS)
                         if (listing.files.isNotEmpty()) {

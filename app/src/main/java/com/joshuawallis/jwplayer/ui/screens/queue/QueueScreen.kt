@@ -38,6 +38,7 @@ import com.joshuawallis.jwplayer.data.DirectoryLister
 fun QueueScreen(
     queue: List<DocumentFile>,
     onRemoveFromQueue: (DocumentFile) -> Unit,
+    onSongClick: (DocumentFile) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,7 +76,7 @@ fun QueueScreen(
                         Modifier
                             .fillMaxWidth()
                             .combinedClickable(
-                                onClick = {},
+                                onClick = { onSongClick(file) },
                                 onLongClick = { onRemoveFromQueue(file) },
                             ).semantics {
                                 contentDescription = "queued song $label"
