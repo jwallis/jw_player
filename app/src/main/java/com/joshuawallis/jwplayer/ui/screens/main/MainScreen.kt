@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
@@ -109,7 +109,7 @@ fun MainScreen(
                     onClick = onQueueClick,
                     modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp).testTag("queue_icon"),
                 ) {
-                    Icon(Icons.Filled.InsertDriveFile, contentDescription = "Queue")
+                    Icon(Icons.AutoMirrored.Filled.InsertDriveFile, contentDescription = "Queue")
                 }
                 IconButton(
                     onClick = onFavoritesClick,

@@ -307,3 +307,15 @@ As a user, I want to see the app's version number so I can tell which build I'm 
 **Acceptance Criteria:**
 - The splash screen shows the app version ("v0.9") below the "jw player" title, in the same rainbow-gradient bold style but at 2/3 the font size.
 - The Settings screen shows the app version ("v0.9"), centered, at the bottom of the screen.
+
+## Epic: Queue
+
+### PLAYER-034: Queue icon and queue screen
+**Jira Issue ID:** JWP-49
+As a user, I want a dedicated queue screen so I can see which songs I've queued up with a long press and remove ones I no longer want to hear.
+
+**Acceptance Criteria:**
+- A document-style icon, to the left of the favorites icon on the main screen, opens the queue screen.
+- If the queue is empty, the queue screen shows "Tap and hold a song to add it to the queue" instead of an empty list.
+- If the queue has songs, each is shown with a music note icon to the left of a "\<song title\> (\<containing folder name\>)" label.
+- Long-pressing a queued song removes it from both the queue screen's list and the live playback timeline.
