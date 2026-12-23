@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
@@ -51,6 +52,7 @@ fun MainScreen(
     playbackViewModel: PlaybackViewModel,
     onAddFavorite: (DocumentFile) -> Boolean,
     onFavoritesClick: () -> Unit,
+    onQueueClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -103,6 +105,12 @@ fun MainScreen(
                 modifier = Modifier.align(Alignment.TopEnd),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                IconButton(
+                    onClick = onQueueClick,
+                    modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp).testTag("queue_icon"),
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.InsertDriveFile, contentDescription = "Queue")
+                }
                 IconButton(
                     onClick = onFavoritesClick,
                     modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp).testTag("favorites_icon"),
