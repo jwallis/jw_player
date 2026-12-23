@@ -139,6 +139,7 @@ fun AppNavHost(
                 onSettingsClick = { navController.navigate(Route.SETTINGS) },
                 highlightOverrideUri = highlightOverrideUri,
                 onTrackTitleClick = { playbackViewModel.currentLibraryFile()?.let(::jumpToFile) },
+                onTrackPlayed = { highlightOverrideUri = null },
             )
         }
         composable(Route.QUEUE) {

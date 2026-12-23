@@ -319,3 +319,12 @@ As a user, I want a dedicated queue screen so I can see which songs I've queued 
 - If the queue is empty, the queue screen shows "Tap and hold a song to add it to the queue" instead of an empty list.
 - If the queue has songs, each is shown with a music note icon to the left of a "\<song title\> (\<containing folder name\>)" label.
 - Long-pressing a queued song removes it from both the queue screen's list and the live playback timeline.
+
+### PLAYER-035: Jump to a track's folder from the mini player or queue
+**Jira Issue ID:** JWP-50
+As a user, I want to tap a track's title to jump to the folder it lives in with that track highlighted, so I can quickly find it in the library without manually navigating there.
+
+**Acceptance Criteria:**
+- Tapping the mini player's title/artist text navigates the main screen to the folder containing the currently playing (or last played) track and highlights that track's row.
+- Tapping a song on the Queue screen navigates to the folder containing that song, highlights its row, and returns to the main screen.
+- The highlighted row reverts to following the currently playing track once the user navigates to a different folder or starts playing a different track.
