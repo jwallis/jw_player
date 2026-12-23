@@ -53,6 +53,18 @@ jobs:
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
         run: bash .github/scripts/transition_jira_issue.sh "${{ github.event.client_payload.issue_key }}" "AI Coding"
 
+      - name: Notify Slack (coding started)
+        env:
+          ISSUE_KEY: ${{ github.event.client_payload.issue_key }}
+          SUMMARY: ${{ github.event.client_payload.summary }}
+          JIRA_URL: ${{ github.event.client_payload.url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          payload=$(jq -n --arg key "$ISSUE_KEY" --arg summary "$SUMMARY" --arg run_url "$RUN_URL" --arg jira_url "$JIRA_URL" \
+            '{text: ("[Story Implementation] :gear: Started — " + $key + ": " + $summary + "\nJira: " + $jira_url + "\nRun: " + $run_url)}')
+          curl -sf -X POST -H 'Content-type: application/json' --data "$payload" \
+            "${{ secrets.SLACK_JW_PLAYER_CI_WEBHOOK_URL }}"
+
       - name: Compute branch name
         id: meta
         env:
@@ -250,7 +262,7 @@ jobs:
           JIRA_URL: ${{ github.event.client_payload.url }}
         run: |
           payload=$(jq -n --arg key "$ISSUE_KEY" --arg summary "$SUMMARY" --arg pr_url "$PR_URL" --arg branch "$BRANCH" --arg jira_url "$JIRA_URL" \
-            '{text: ("[Story Implementation] :white_check_mark: Success — " + $key + ": " + $summary + "\nPR: " + $pr_url + "\nBranch: " + $branch + "\nJira: " + $jira_url)}')
+            '{text: ("[Story Implementation] :white_check_mark: Success — " + $key + ": " + $summary + "\nJira: " + $jira_url + "\nBranch: " + $branch + "\nPR: " + $pr_url)}')
           curl -sf -X POST -H 'Content-type: application/json' --data "$payload" \
             "${{ secrets.SLACK_JW_PLAYER_CI_WEBHOOK_URL }}"
 
@@ -270,7 +282,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           payload=$(jq -n --arg key "$ISSUE_KEY" --arg summary "$SUMMARY" --arg run_url "$RUN_URL" --arg jira_url "$JIRA_URL" \
-            '{text: ("[Story Implementation] :warning: No changes made — " + $key + ": " + $summary + "\nClaude completed without committing any code. No PR was opened.\nRun: " + $run_url + "\nJira: " + $jira_url)}')
+            '{text: ("[Story Implementation] :warning: No changes made — " + $key + ": " + $summary + "\nClaude completed without committing any code. No PR was opened.\nJira: " + $jira_url + "\nRun: " + $run_url)}')
           curl -sf -X POST -H 'Content-type: application/json' --data "$payload" \
             "${{ secrets.SLACK_JW_PLAYER_CI_WEBHOOK_URL }}"
 
@@ -283,7 +295,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           payload=$(jq -n --arg key "$ISSUE_KEY" --arg summary "$SUMMARY" --arg run_url "$RUN_URL" --arg jira_url "$JIRA_URL" \
-            '{text: ("[Story Implementation] :x: Failed — " + $key + ": " + $summary + "\nRun: " + $run_url + "\nJira: " + $jira_url)}')
+            '{text: ("[Story Implementation] :x: Failed — " + $key + ": " + $summary + "\nJira: " + $jira_url + "\nRun: " + $run_url)}')
           curl -sf -X POST -H 'Content-type: application/json' --data "$payload" \
             "${{ secrets.SLACK_JW_PLAYER_CI_WEBHOOK_URL }}"
 
